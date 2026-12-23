@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Панель управления ОМ-310</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <!-- Шапка панели и состояние связи с контроллером и ОМ-310 -->
+    <div class="topbar">
+      <div class="topbar-title">
+        <h1>Панель управления ОМ-310</h1>
+        <div class="topbar-sub" id="topSub">ВРЩ: ввод 30 кВт, шлюз WB-MGE v.2 (192.168.1.232:23, адрес Modbus 10)</div>
+      </div>
+      <div class="badges">
+        <span class="badge" id="badgeMqtt">MQTT: проверка</span>
+        <span class="badge" id="badgeOm">ОМ-310: ожидание</span>
+        <span class="badge" id="badgeFault">Аварии: норма</span>
+      </div>
+    </div>
+
+    <!-- Предупреждение о режиме rrS=0 или активной аварии -->
+    <div class="alert-box" id="alertFault"></div>
+    <div class="alert-box warn" id="alertRrs"></div>
+
+    <!-- Три главные карточки: Мощность ввода и состояние двух ступеней KM1 и KM2 -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Мощность на вводе (до стаб.)</h2>
+          <span class="badge" id="badgeFreq">50,0 Гц</span>
+        </div>
+        <div class="kpi-big" id="kpiPower">0,00 кВт</div>
+        <div class="kpi-sub" id="kpiPowerSub">Лимит Pnn: 30 кВт (загрузка 0%)</div>
+        <div class="power-bar-wrap">
+          <div class="power-bar-track">
+            <div class="power-bar-fill" id="powerBarFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">1-я ступень: KM1 Печь сауны</h2>
+          <span class="badge" id="badgeRelay1">Проверка</span>
+        </div>
+        <div class="kpi-big" id="kpiRelay1">Основное реле К1</div>
+        <div class="kpi-sub" id="kpiRelay1Sub">Порог P1F: --, выдержка t1n: --</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">2-я ступень: KM2 Кондиционеры</h2>
+          <span class="badge" id="badgeRelay2">Проверка</span>
+        </div>
+        <div class="kpi-big" id="kpiRelay2">Доп. реле К2 (ДН)</div>
+        <div class="kpi-sub" id="kpiRelay2Sub">Режим rrS: --, порог P2F: --</div>
+      </div>
+    </div>
+
+    <!-- Таблица прямого сравнения: с уличного столба ДО стабилизаторов (ОМ-310) и в доме ПОСЛЕ стабилизаторов (ЭнергоДом) -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Сравнение параметров по фазам: со столба до стабилизаторов (ОМ-310) и в доме после стабилизаторов (ЭнергоДом)</h2>
+        <span class="kpi-sub" id="lineVoltages">Линейные: L1-L2 -- В, L2-L3 -- В, L3-L1 -- В</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Фаза</th>
+              <th>Со столба до стаб. (ОМ-310)</th>
+              <th>После стаб. в доме (WB-MAP12E)</th>
+              <th>Добавка стаб.</th>
+              <th>Входной ток со столба</th>
+              <th>Ток в доме после стаб.</th>
+              <th>Мощность ОМ-310</th>
+              <th>Мощность в доме</th>
+              <th>cos фи</th>
+            </tr>
+          </thead>
+          <tbody id="phaseCompareBody">
+            <tr><td colspan="9">Ожидание данных от контроллера Wiren Board...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Форма чтения и записи всех уставок ОМ-310 -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Настройка уставок ОМ-310 по сети (Modbus адрес 10)</h2>
+        <button type="button" class="btn" id="btnSyncInputs">Подставить текущие значения из прибора</button>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" class="btn btn-ok" onclick="applyPreset('profile_30kw_standard')">
+          Записать рабочий рабочий профиль 30 кВт (1-я Сауна 95%, 2-я Кондиционеры 105%, rrS = 2)
+        </button>
+        <button type="button" class="btn" onclick="applyPreset('profile_30kw_sauna_priority')">
+          Летний приоритет сауны (1-я Кондиционеры 95%, 2-я Сауна 105%, rrS = 2)
+        </button>
+        <button type="button" class="btn btn-primary" onclick="saveAllEdited()">
+          Записать все поля формы в ОМ-310
+        </button>
+      </div>
+
+      <div class="settings-grid" id="settingsGrid"></div>
+      <div class="toast" id="writeToast"></div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Репозиторий приложений Home Assistant для оборудования Новатек-Электро и Wiren Board
+name: "Панель управления Новатек ОМ-310 (Wiren Board)"
+url: "https://github.com/sauter75-droid/ha-novatek-om310"
+maintainer: "Dmitry"
