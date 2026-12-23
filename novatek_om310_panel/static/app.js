@@ -2,39 +2,39 @@
 
 const ENUM_OPTIONS = {
   set_rpn_mode: [
-    { v: 0, label: "0: Отдельно по каждой фазе (10 кВт на фазу при 30 кВт)" },
-    { v: 1, label: "1: Суммарная мощность 30 кВт с допуском 20% перекоса (рекомендуется)" },
-    { v: 2, label: "2: Только суммарная мощность трех фаз" },
+    { v: 0, label: "Отдельно по каждой фазе (по 10 кВт на фазу)" },
+    { v: 1, label: "Общая мощность 30 кВт с допуском 20% перекоса (рекомендуется)" },
+    { v: 2, label: "Только общая сумма по трем фазам" },
   ],
   set_rrs_mode: [
-    { v: 0, label: "0: Сигнализация аварий (кондиционеры KM2 отключены)" },
-    { v: 1, label: "1: Реле времени" },
-    { v: 2, label: "2: Управление 2-й ступенью нагрузки KM2 Кондиционеры (рабочий режим)" },
-    { v: 3, label: "3: Сигнализация реактивной мощности" },
-    { v: 4, label: "4: Сигнализация превышения P1F" },
+    { v: 0, label: "Сигнализация аварии (кондиционеры KM2 обесточены)" },
+    { v: 1, label: "Реле времени" },
+    { v: 2, label: "Управление 2-й ступенью: KM2 Кондиционеры (рабочий режим)" },
+    { v: 3, label: "Сигнализация по реактивной мощности" },
+    { v: 4, label: "Сигнализация превышения 1-го порога" },
   ],
   set_r2r_mode: [
-    { v: 0, label: "0: Строго после паузы t2F (защита компрессоров кондиционеров)" },
-    { v: 1, label: "1: Сразу при падении мощности ниже P2n" },
-    { v: 2, label: "2: По паузе t2F или падению ниже P2n (что раньше)" },
+    { v: 0, label: "Выдержать полную паузу в минутах (защита компрессоров)" },
+    { v: 1, label: "Сразу как только мощность упадет ниже порога возврата" },
+    { v: 2, label: "По паузе или по спаду мощности (что раньше)" },
   ],
   set_arr_enable: [
-    { v: 0, label: "0: Запрещено (только ручной возврат)" },
-    { v: 1, label: "1: Разрешено автоматическое повторное включение" },
+    { v: 0, label: "Выключен (включать только вручную)" },
+    { v: 1, label: "Включен (автоматически возвращать питание)" },
   ],
   set_cci_mode: [
-    { v: 0, label: "0: Отключен (правильно для схемы разгрузки только сауны KM1)" },
-    { v: 1, label: "1: Предупреждение о токе при выкл. реле" },
-    { v: 2, label: "2: Блокировка АПВ (только если К1 отключает весь ввод дома)" },
+    { v: 0, label: "Выключена (правильно, когда отключается только сауна KM1)" },
+    { v: 1, label: "Только предупреждение на экране" },
+    { v: 2, label: "Авария с блокировкой (только если реле рубит весь ввод дома)" },
   ],
   set_dud_mode: [
-    { v: 0, label: "0: Выключено (защита от случайных удаленных команд)" },
-    { v: 1, label: "1: Разрешено управление нагрузкой через R_COMMAND" },
-    { v: 2, label: "2: Полное внешнее управление" },
+    { v: 0, label: "Выключено (защита от случайных команд по сети)" },
+    { v: 1, label: "Разрешено ручное отключение кнопкой по сети" },
+    { v: 2, label: "Полное внешнее управление" },
   ],
   cmd_load_enable: [
-    { v: 1, label: "1: Штатная работа нагрузки разрешена" },
-    { v: 0, label: "0: Принудительно отключить нагрузку (при dUd = 1)" },
+    { v: 1, label: "Нагрузка включена (штатная работа)" },
+    { v: 0, label: "Отключить нагрузку вручную" },
   ],
 };
 
@@ -95,7 +95,7 @@ function buildSettingsForm(specMap) {
     blocks.push(`
       <div class="field-box">
         <div class="field-top">
-          <span class="field-label">${spec.code} (рег. ${spec.reg}): ${spec.title}</span>
+          <span class="field-label">${spec.title}</span>
           <span class="field-cur" id="cur_${key}">В приборе: --</span>
         </div>
         <div class="field-row">
@@ -103,6 +103,7 @@ function buildSettingsForm(specMap) {
           <button type="button" class="btn btn-primary" onclick="writeSingle('${key}')">Записать</button>
         </div>
         <div class="field-hint">${spec.hint}</div>
+        <div class="field-factory">У производителя ОМ-310: параметр ${spec.code} (регистр ${spec.reg}), ${spec.factory_name || spec.title}</div>
       </div>
     `);
   }
@@ -278,7 +279,7 @@ function renderState(st) {
   const pct = pKw !== null ? Math.min(150, Math.round((pKw / pnn) * 100)) : 0;
   document.getElementById("kpiPower").textContent = pKw !== null ? `${fmt(pKw, 2)} кВт` : "-- кВт";
   document.getElementById("kpiPowerSub").textContent =
-    `Выделенная мощность Pnn: ${pnn} кВт (загрузка ${pct}%), полная: ${om.s_total_va ? fmt(om.s_total_va / 1000, 2) : "--"} кВА`;
+    `Выделенный лимит: ${pnn} кВт (загрузка ${pct}%), полная мощность: ${om.s_total_va ? fmt(om.s_total_va / 1000, 2) : "--"} кВА`;
   document.getElementById("badgeFreq").textContent = om.freq_hz ? `${fmt(om.freq_hz, 1)} Гц` : "-- Гц";
 
   const bar = document.getElementById("powerBarFill");
@@ -302,7 +303,7 @@ function renderState(st) {
   const p1fTxt = settings.set_p1f_pct ? `${settings.set_p1f_pct}% (${fmt((pnn * settings.set_p1f_pct) / 100, 1)} кВт)` : "--";
   const t1nTxt = settings.set_t1n_sec ? `${settings.set_t1n_sec} с` : "--";
   const t1fTxt = settings.set_t1f_min !== null && settings.set_t1f_min !== undefined ? `${settings.set_t1f_min} мин` : "--";
-  document.getElementById("kpiRelay1Sub").textContent = `Порог P1F: ${p1fTxt}, задержка: ${t1nTxt}, возврат: ${t1fTxt}`;
+  document.getElementById("kpiRelay1Sub").textContent = `Отключение при ${p1fTxt}, задержка ${t1nTxt}, возврат через ${t1fTxt}`;
 
   // Карточка 2-й ступени: KM2 Кондиционеры
   const bR2 = document.getElementById("badgeRelay2");
@@ -323,7 +324,7 @@ function renderState(st) {
   const t2nTxt = settings.set_t2n_sec ? `${settings.set_t2n_sec} с` : "--";
   const t2fTxt = settings.set_t2f_min !== null && settings.set_t2f_min !== undefined ? `${settings.set_t2f_min} мин` : "--";
   document.getElementById("kpiRelay2Sub").textContent =
-    `Режим rrS: ${om.extra_relay_mode ?? "--"}, порог P2F: ${p2fTxt}, задержка: ${t2nTxt}, пауза: ${t2fTxt}`;
+    `Отключение при ${p2fTxt}, задержка ${t2nTxt}, возврат через ${t2fTxt}`;
 
   // Линейные напряжения и таблица сравнения ДО и ПОСЛЕ стабилизаторов
   const ul = om.u_line || [];

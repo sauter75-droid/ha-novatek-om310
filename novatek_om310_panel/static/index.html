@@ -33,7 +33,7 @@
           <span class="badge" id="badgeFreq">50,0 Гц</span>
         </div>
         <div class="kpi-big" id="kpiPower">0,00 кВт</div>
-        <div class="kpi-sub" id="kpiPowerSub">Лимит Pnn: 30 кВт (загрузка 0%)</div>
+        <div class="kpi-sub" id="kpiPowerSub">Выделенный лимит: 30 кВт (загрузка 0%)</div>
         <div class="power-bar-wrap">
           <div class="power-bar-track">
             <div class="power-bar-fill" id="powerBarFill"></div>
@@ -47,7 +47,7 @@
           <span class="badge" id="badgeRelay1">Проверка</span>
         </div>
         <div class="kpi-big" id="kpiRelay1">Основное реле К1</div>
-        <div class="kpi-sub" id="kpiRelay1Sub">Порог P1F: --, выдержка t1n: --</div>
+        <div class="kpi-sub" id="kpiRelay1Sub">Отключение при 95% (28,5 кВт), задержка 10 с</div>
       </div>
 
       <div class="card">
@@ -56,7 +56,7 @@
           <span class="badge" id="badgeRelay2">Проверка</span>
         </div>
         <div class="kpi-big" id="kpiRelay2">Доп. реле К2 (ДН)</div>
-        <div class="kpi-sub" id="kpiRelay2Sub">Режим rrS: --, порог P2F: --</div>
+        <div class="kpi-sub" id="kpiRelay2Sub">Отключение при 100% (30,0 кВт), задержка 20 с</div>
       </div>
     </div>
 
@@ -97,10 +97,10 @@
 
       <div class="preset-bar">
         <button type="button" class="btn btn-ok" onclick="applyPreset('profile_30kw_standard')">
-          Записать рабочий профиль 30 кВт (1-я Сауна 95%, 2-я Кондиционеры 100%, rrS = 2)
+          Записать профиль 30 кВт (1-я очередь Сауна 95%, 2-я Кондиционеры 100%)
         </button>
         <button type="button" class="btn" onclick="applyPreset('profile_30kw_sauna_priority')">
-          Летний приоритет сауны (1-я Кондиционеры 95%, 2-я Сауна 100%, rrS = 2)
+          Приоритет сауны (1-я очередь Кондиционеры 95%, 2-я Сауна 100%)
         </button>
         <button type="button" class="btn btn-primary" onclick="saveAllEdited()">
           Записать все поля формы в ОМ-310
